@@ -2,9 +2,12 @@ import Script from "next/script";
 
 export default function GoogleTags() {
   const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
+  const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
   const googleAdsId = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
 
-  if (!gtmId && !googleAdsId) {
+  const gtagIds = [gaMeasurementId, googleAdsId].filter(Boolean) as string[];
+
+  if (!gtmId && gtagIds.length === 0) {
     return null;
   }
 
@@ -20,17 +23,17 @@ export default function GoogleTags() {
         `}</Script>
       ) : null}
 
-      {googleAdsId ? (
+      {gtagIds.length > 0 ? (
         <>
           <Script
-            src={`https://www.googletagmanager.com/gtag/js?id=${googleAdsId}`}
+            src={`https://www.googletagmanager.com/gtag/js?id=${gtagIds[0]}`}
             strategy="afterInteractive"
           />
-          <Script id="google-ads-gtag" strategy="afterInteractive">{`
+          <Script id="google-gtag" strategy="afterInteractive">{`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-            gtag('config', '${googleAdsId}');
+            ${gtagIds.map((id) => `gtag('config', '${id}');`).join("\n            ")}
           `}</Script>
         </>
       ) : null}
