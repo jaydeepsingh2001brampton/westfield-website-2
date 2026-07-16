@@ -14,19 +14,33 @@ export default function ConversionTracker() {
   const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
 
   useEffect(() => {
-    if (!conversionSendTo) return;
+    const params = new URLSearchParams(window.location.search);
+    const source = params.get("source");
+    const eventParams = source ? { form_source: source } : {};
 
     if (typeof window.gtag === "function") {
-      window.gtag("event", "conversion", { send_to: conversionSendTo });
+      window.gtag("event", "team_arora", eventParams);
+
+      if (conversionSendTo) {
+        window.gtag("event", "conversion", { send_to: conversionSendTo });
+      }
+
       return;
     }
 
     if (gtmId) {
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({
-        event: "conversion",
-        send_to: conversionSendTo,
+        event: "team_arora",
+        ...eventParams,
       });
+
+      if (conversionSendTo) {
+        window.dataLayer.push({
+          event: "conversion",
+          send_to: conversionSendTo,
+        });
+      }
     }
   }, [conversionSendTo, gtmId]);
 
